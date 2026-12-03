@@ -9,6 +9,7 @@ Para rodar localmente:
 import hmac
 import logging
 import os
+from datetime import timedelta
 from functools import wraps
 
 from dotenv import load_dotenv
@@ -28,7 +29,15 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(PASTA_PROJETO, ".env"))
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "chave-de-desenvolvimento")
+# sem fallback: sem SECRET_KEY a sessao fica forjavel
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("SECRET_KEY nao definida no .env")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# COOKIE_SECURE=1 no PythonAnywhere (https), desligado no http local
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes")
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=2)
 
 # Senha da área administrativa. Se não estiver no .env, o admin fica bloqueado.
 ADMIN_SENHA = os.getenv("ADMIN_SENHA", "")
@@ -197,6 +206,8 @@ def admin_login():
     if form.validate_on_submit():
         # compare_digest compara as senhas de forma segura (tempo constante).
         if ADMIN_SENHA and hmac.compare_digest(form.senha.data, ADMIN_SENHA):
+            session.clear()  # renova o id da sessao no login
+            session.permanent = True
             session["admin"] = True  # fica guardado no cookie da sessão
             app.logger.info("Login no admin realizado")
             return redirect(url_for("admin"))
@@ -218,7 +229,7 @@ def admin():
 
 @app.route("/admin/sair")
 def admin_sair():
-    session.pop("admin", None)
+    session.clear()
     flash("Você saiu da área administrativa.", "info")
     return redirect(url_for("index"))
 
