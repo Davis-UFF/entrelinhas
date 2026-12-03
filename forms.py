@@ -4,7 +4,7 @@ O Flask-WTF também protege os formulários contra CSRF automaticamente.
 """
 
 from flask_wtf import FlaskForm
-from wtforms import EmailField, HiddenField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import BooleanField, EmailField, HiddenField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Email, Length, Optional
 
 
@@ -64,3 +64,24 @@ class StatusEncomendaForm(FlaskForm):
         ("entregue", "Entregue"),
     ], validators=[DataRequired()])
     enviar = SubmitField("Atualizar")
+
+
+class PromocaoForm(FlaskForm):
+    titulo = StringField("Título", validators=[
+        DataRequired("Informe o título da promoção."),
+        Length(max=100),
+    ])
+    selo = StringField("Selo", validators=[
+        DataRequired("Informe o selo da promoção."),
+        Length(max=30),
+    ])
+    descricao = TextAreaField("Descrição", validators=[
+        DataRequired("Informe a descrição da promoção."),
+        Length(max=1000),
+    ])
+    validade = StringField("Validade", validators=[
+        DataRequired("Informe a validade da promoção."),
+        Length(max=60),
+    ])
+    ativa = BooleanField("Ativa (visível no site)")
+    enviar = SubmitField("Salvar")

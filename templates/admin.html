@@ -12,6 +12,47 @@
     <p class="text-end"><a href="{{ url_for('admin_sair') }}">Sair da área restrita</a></p>
 
     <section>
+      <h2>Promoções ({{ promocoes|length }})</h2>
+      <p class="text-end"><a href="{{ url_for('admin_promocao_nova') }}">Nova promoção</a></p>
+      {% if promocoes %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Selo</th>
+                <th scope="col">Validade</th>
+                <th scope="col">Ativa</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in promocoes %}
+                <tr>
+                  <td>{{ p.titulo }}</td>
+                  <td>{{ p.selo }}</td>
+                  <td>{{ p.validade }}</td>
+                  <td>{% if p.ativa %}Sim{% else %}Não{% endif %}</td>
+                  <td>
+                    <div class="d-flex gap-2 align-items-center">
+                      <a href="{{ url_for('admin_promocao_editar', promocao_id=p.id) }}">Editar</a>
+                      <form method="post" action="{{ url_for('admin_promocao_excluir', promocao_id=p.id) }}" onsubmit="return confirm('Excluir esta promoção?');">
+                        <input type="hidden" name="csrf_token" value="{{ token_exclusao }}">
+                        <button class="btn btn-sm btn-link text-danger" type="submit">Excluir</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>Nenhuma promoção cadastrada ainda.</p>
+      {% endif %}
+    </section>
+
+    <section>
       <h2>Encomendas ({{ encomendas.total }})</h2>
       {% if encomendas.items %}
         <div class="table-responsive">

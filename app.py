@@ -15,7 +15,10 @@ from functools import wraps
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
-from forms import ContatoForm, EncomendaForm, LoginForm, StatusEncomendaForm
+from flask_wtf.csrf import generate_csrf, validate_csrf
+from wtforms.validators import ValidationError
+
+from forms import ContatoForm, EncomendaForm, LoginForm, PromocaoForm, StatusEncomendaForm
 from models import Encomenda, Mensagem, Promocao, db
 
 # ------------------------------------------------------------
@@ -230,7 +233,8 @@ def admin():
         e.id: StatusEncomendaForm(encomenda_id=e.id, status=e.status)
         for e in encomendas
     }
-    return render_template("admin.html", mensagens=mensagens, encomendas=encomendas, forms_status=forms_status)
+    promocoes = Promocao.query.order_by(Promocao.id).all()
+    return render_template("admin.html", mensagens=mensagens, encomendas=encomendas, promocoes=promocoes, forms_status=forms_status, token_exclusao=generate_csrf())
 
 
 @app.route("/admin/encomenda/<int:encomenda_id>/status", methods=["POST"])
@@ -246,6 +250,60 @@ def admin_encomenda_status(encomenda_id):
     else:
         flash("Não foi possível atualizar o status.", "danger")
     return redirect(url_for("admin", pagina=request.args.get("pagina", 1, type=int)))
+
+
+@app.route("/admin/promocao/nova", methods=["GET", "POST"])
+@login_obrigatorio
+def admin_promocao_nova():
+    form = PromocaoForm()
+    if form.validate_on_submit():
+        nova = Promocao(
+            titulo=form.titulo.data,
+            selo=form.selo.data,
+            descricao=form.descricao.data,
+            validade=form.validade.data,
+            ativa=bool(form.ativa.data),
+        )
+        db.session.add(nova)
+        db.session.commit()
+        app.logger.info("Nova promoção #%d: %s", nova.id, nova.titulo)
+        flash("Promoção criada.", "success")
+        return redirect(url_for("admin"))
+    return render_template("promocao_form.html", form=form, operacao="Nova promoção")
+
+
+@app.route("/admin/promocao/<int:promocao_id>/editar", methods=["GET", "POST"])
+@login_obrigatorio
+def admin_promocao_editar(promocao_id):
+    promocao = Promocao.query.get_or_404(promocao_id)
+    form = PromocaoForm(obj=promocao)
+    if form.validate_on_submit():
+        promocao.titulo = form.titulo.data
+        promocao.selo = form.selo.data
+        promocao.descricao = form.descricao.data
+        promocao.validade = form.validade.data
+        promocao.ativa = bool(form.ativa.data)
+        db.session.commit()
+        app.logger.info("Promoção #%d atualizada: %s", promocao.id, promocao.titulo)
+        flash("Promoção atualizada.", "success")
+        return redirect(url_for("admin"))
+    return render_template("promocao_form.html", form=form, operacao="Editar promoção")
+
+
+@app.route("/admin/promocao/<int:promocao_id>/excluir", methods=["POST"])
+@login_obrigatorio
+def admin_promocao_excluir(promocao_id):
+    promocao = Promocao.query.get_or_404(promocao_id)
+    try:
+        validate_csrf(request.form.get("csrf_token", ""))
+    except ValidationError:
+        flash("Token inválido.", "danger")
+        return redirect(url_for("admin"))
+    app.logger.info("Promoção #%d excluída: %s", promocao.id, promocao.titulo)
+    db.session.delete(promocao)
+    db.session.commit()
+    flash("Promoção excluída.", "info")
+    return redirect(url_for("admin"))
 
 
 @app.route("/admin/sair")
