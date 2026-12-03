@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{# Página única para os erros 404 e 500: o código e a mensagem vêm do app.py #}
+{% block titulo %}Erro {{ codigo }} - Livraria Entrelinhas{% endblock %}
+
+{% block conteudo %}
+  <div class="page-banner">
+    <h1>Erro {{ codigo }}</h1>
+    <p>{{ mensagem }}</p>
+  </div>
+
+  <div class="page-content">
+    <section>
+      <a class="btn-accent" href="{{ url_for('index') }}">Voltar para o Início</a>
+    </section>
+  </div>
+{% endblock %}

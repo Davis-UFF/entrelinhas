@@ -6,77 +6,172 @@
 
 ---
 
-### Integrantes do Grupo
+## Preâmbulo
 
-- Davis Esmael
-- Débora Barbosa
-- João Pedro Souza
-- João Victor Amaral
-- Pedro de Araujo Salgado Lopes
-- Rafael Lucio Carvalho
+**Grupo:** _(preencher com o nome do grupo)_
 
----
+**Aplicação no ar:** _(preencher com o link do PythonAnywhere)_  
+**Código-fonte:** https://github.com/Davis-UFF/entrelinhas
 
-### Tema
+### Componentes e divisão de tarefas
 
-Site institucional de uma livraria fictícia chamada **Livraria Entrelinhas**, uma loja de bairro voltada para a venda de livros e para um espaço de leitura e convivência.
-
----
-
-### Descrição do Site
-
-O site apresenta a livraria e reúne, de forma simples e organizada, as informações que um cliente precisa antes de visitar a loja: quem somos, o que oferecemos, as promoções do momento, onde estamos e como entrar em contato. A navegação é direta, com um menu para cada uma das páginas descritas abaixo.
-
-#### Páginas do Site:
-
-| Página        | Conteúdo                                                                      |
-| :------------ | :---------------------------------------------------------------------------- |
-| **Sobre**     | História da livraria, missão e proposta do espaço de leitura.                 |
-| **Serviços**  | Venda de livros, encomendas de títulos, clube de leitura e café literário.    |
-| **Promoções** | Ofertas e campanhas ativas, como combos de livros, cupons e descontos do mês. |
-| **Endereço**  | Localização da loja, horário de funcionamento e mapa de como chegar.          |
-| **Contato**   | Formulário de contato, telefone, e-mail e links das redes sociais.            |
+| Integrante                   
+| :--------------------------- 
+| Davis Esmael                 
+| Débora Barbosa               
+| João Pedro Souza             
+| João Victor Amaral          
+| Pedro de Araujo Salgado Lopes 
+| Rafael Lucio Carvalho        
 
 ---
+
+## Tema
+
+Aplicação Web de uma livraria fictícia chamada **Livraria Entrelinhas**, uma loja de bairro voltada para a venda de livros e para um espaço de leitura e convivência.
+
+O site do Trabalho 1 (HTML, CSS e JavaScript estáticos) foi transformado em uma aplicação Flask com persistência de dados: as promoções são lidas de um banco de dados, os visitantes podem enviar mensagens e encomendar livros, e a equipe da livraria consulta tudo em uma área restrita.
 
 ### Tecnologias
 
-- **Front-end:** HTML, CSS, Bootstrap e JavaScript.
-- **Back-end:** Python, Flask, Jinja2, Flask-WTF, SQLAlchemy (SQLite) e python-dotenv.
+- **Front-end:** HTML, CSS, Bootstrap 5 e JavaScript.
+- **Back-end:** Python 3, Flask, Jinja2, Flask-WTF, Flask-SQLAlchemy (SQLite) e python-dotenv.
+- **Hospedagem:** PythonAnywhere.
+
+### Requisitos do trabalho
+
+| Requisito          | Onde está |
+| :----------------- | :-------- |
+| 5 rotas, no mínimo | 10 rotas em `app.py`: `/`, `/sobre`, `/servicos`, `/promocoes`, `/endereco`, `/contato`, `/encomenda`, `/admin/login`, `/admin`, `/admin/sair` |
+| 3 models, no mínimo | `Mensagem`, `Promocao` e `Encomenda` em `models.py` |
+| 2 forms, no mínimo | `ContatoForm`, `EncomendaForm` e `LoginForm` em `forms.py` |
+| Log para debug | `logs/app.log` (configurado em `app.py`) |
+| Variáveis de ambiente | `.env`, lido com python-dotenv (modelo em `.env.example`) |
 
 ---
 
-### Organização dos Arquivos
+## Organização da aplicação
 
 ```
 entrelinhas/
-├── app.py              # Cria o app Flask, configura log e banco, e define as rotas
-├── models.py           # Tabelas do banco: Mensagem, Promocao e Encomenda
-├── forms.py            # Formulários: ContatoForm e EncomendaForm
-├── requirements.txt    # Bibliotecas Python necessárias
-├── .env.example        # Modelo do arquivo .env (copie para .env)
-├── templates/          # Páginas HTML (Jinja2)
-│   ├── base.html       # Layout comum: menu, rodapé, avisos (flash), CSS e JS
-│   ├── _macros.html    # Macro que desenha um campo de formulário com seus erros
-│   └── index.html, sobre.html, servicos.html, promocoes.html, endereco.html, contato.html, encomenda.html
-├── static/             # Arquivos estáticos
-│   ├── css/
-│   ├── js/
-│   └── assets/
-├── instance/entrelinhas.db  # Banco SQLite (criado automaticamente ao rodar)
-└── logs/app.log        # Registro de acessos e erros (criado ao rodar)
+├── app.py                # Ponto de entrada: configuração, log, banco, rotas e erros
+├── models.py             # Models do SQLAlchemy (tabelas do banco)
+├── forms.py              # Formulários do Flask-WTF (campos e validações)
+├── requirements.txt      # Bibliotecas Python necessárias
+├── .env.example          # Modelo do arquivo .env com as variáveis de ambiente
+├── .gitignore            # Arquivos que não vão para o GitHub (.env, banco, logs)
+├── templates/            # Páginas HTML com Jinja2
+│   ├── base.html         # Layout comum a todas as páginas
+│   ├── _macros.html      # Macro campo(): desenha um campo de formulário com erros
+│   ├── index.html        # Página inicial
+│   ├── sobre.html        # História e missão da livraria
+│   ├── servicos.html     # Serviços oferecidos
+│   ├── promocoes.html    # Promoções (vindas do banco)
+│   ├── endereco.html     # Endereço, horários e mapa
+│   ├── contato.html      # Formulário de contato
+│   ├── encomenda.html    # Formulário de encomenda de livros
+│   ├── admin_login.html  # Login da área restrita
+│   ├── admin.html        # Painel com encomendas e mensagens recebidas
+│   └── erro.html         # Página de erro (404 e 500)
+├── static/               # Arquivos servidos diretamente ao navegador
+│   ├── css/style.css     # Estilos do site
+│   ├── js/script.js      # Status "aberto/fechado" e contador/rascunho do contato
+│   └── assets/           # Imagens
+├── instance/             # Criada ao rodar: guarda o banco entrelinhas.db
+└── logs/                 # Criada ao rodar: guarda o app.log
 ```
+
+### `app.py`
+
+Dividido em seções numeradas e comentadas:
+
+1. **Configuração:** carrega o `.env` (`SECRET_KEY`, `ADMIN_SENHA`, `DATABASE_URL`) e liga o banco ao app.
+2. **Log:** grava em `logs/app.log` e no terminal. Toda requisição é registrada (`GET /sobre -> 200`), além de envios de formulário, erros de validação, tentativas de login e erros do servidor.
+3. **Banco de dados:** cria as tabelas na primeira execução (`db.create_all()`) e cadastra as promoções iniciais.
+4. **Rotas do site:** uma função por página. `/contato` e `/encomenda` aceitam `GET` (mostrar o formulário) e `POST` (validar e salvar no banco).
+5. **Área administrativa:** login com senha, painel de consulta e logout. O decorator `login_obrigatorio` protege o painel.
+6. **Páginas de erro:** tratamento dos erros 404 e 500.
+
+### `models.py`
+
+| Model      | Tabela guarda                                   | Usado em |
+| :--------- | :---------------------------------------------- | :------- |
+| `Mensagem` | Nome, e-mail, assunto, texto e data da mensagem | `/contato` (grava) e `/admin` (lista) |
+| `Promocao` | Título, selo, descrição, validade e se está ativa | `/promocoes` (lista as ativas) |
+| `Encomenda`| Cliente, livro, autor, observações, status e data | `/encomenda` (grava) e `/admin` (lista) |
+
+### `forms.py`
+
+| Form            | Campos | Validações |
+| :-------------- | :----- | :--------- |
+| `ContatoForm`   | nome, e-mail, assunto, mensagem | Obrigatórios, e-mail válido, tamanho máximo |
+| `EncomendaForm` | nome, e-mail, telefone, título do livro, autor, observações | Nome, e-mail e título obrigatórios; demais opcionais |
+| `LoginForm`     | senha | Obrigatória |
+
+Todos os formulários têm proteção CSRF (campo escondido gerado por `form.hidden_tag()`).
 
 ---
 
-### Como Executar
+## Guia do usuário
+
+### Visitante
+
+- **Navegação:** o menu no topo leva a todas as páginas. Em **Explorar** ficam Serviços & Café, Promoções do Mês e Encomendas. No celular, o menu abre pelo botão ☰.
+- **Status da loja:** na página inicial e em Endereço aparece se a loja está aberta ou fechada no momento, e quando abre de novo.
+- **Promoções:** a página Promoções do Mês mostra as ofertas ativas cadastradas no banco.
+- **Enviar uma mensagem:** em **Contato**, preencha nome, e-mail, assunto e mensagem e clique em **Enviar Mensagem**. Um contador mostra quantos caracteres ainda cabem. Se você sair da página antes de enviar, o texto fica salvo como rascunho no navegador. Ao enviar, aparece uma confirmação verde; se algum campo estiver errado, ele fica vermelho com a explicação logo abaixo.
+- **Encomendar um livro:** em **Explorar → Encomendas** (ou pelos links "Fazer Encomenda"), informe seus dados e o título do livro. Telefone, autor e observações são opcionais.
+
+### Equipe da livraria
+
+1. Clique em **Área restrita**, no rodapé de qualquer página (ou acesse `/admin`).
+2. Digite a senha definida em `ADMIN_SENHA` no arquivo `.env`.
+3. O painel lista as encomendas e as mensagens recebidas, das mais recentes para as mais antigas.
+4. Clique em **Sair da área restrita** ao terminar.
+
+---
+
+## Como executar localmente
 
 ```bash
 python -m venv .venv
-.venv\Scriptsctivate          # Windows  (Linux/Mac: source .venv/bin/activate)
+.venv\Scripts\activate             # Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env           # Linux/Mac: cp .env.example .env
+copy .env.example .env             # Linux/Mac: cp .env.example .env
+```
+
+Abra o `.env` e troque `SECRET_KEY` e `ADMIN_SENHA`. Depois:
+
+```bash
 flask run --debug
 ```
 
-Depois acesse http://127.0.0.1:5000 no navegador.
+Acesse http://127.0.0.1:5000. O banco (`instance/entrelinhas.db`) e o log (`logs/app.log`) são criados automaticamente.
+
+---
+
+## Como publicar no PythonAnywhere
+
+1. Em **Consoles → Bash**, clone o repositório e crie o ambiente virtual:
+   ```bash
+   git clone https://github.com/Davis-UFF/entrelinhas.git
+   cd entrelinhas
+   python3.11 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   cp .env.example .env
+   nano .env          # troque SECRET_KEY e ADMIN_SENHA
+   ```
+2. Em **Web → Add a new web app**, escolha **Manual configuration** e **Python 3.11**.
+3. Na mesma página, em **Virtualenv**, informe `/home/SEU_USUARIO/entrelinhas/.venv`.
+4. Clique no arquivo **WSGI configuration file**, apague o conteúdo e deixe só:
+   ```python
+   import sys
+   sys.path.insert(0, "/home/SEU_USUARIO/entrelinhas")
+
+   from app import app as application
+   ```
+5. Em **Static files**, adicione URL `/static/` apontando para `/home/SEU_USUARIO/entrelinhas/static`.
+6. Clique em **Reload**. O site fica em `https://SEU_USUARIO.pythonanywhere.com`.
+
+Para atualizar depois de novos commits: `cd entrelinhas && git pull` no console e **Reload** na aba Web. Se algo der errado, consulte `logs/app.log` e o **Error log** da aba Web.

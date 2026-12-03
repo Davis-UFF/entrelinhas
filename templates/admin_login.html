@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+
+{% block titulo %}Área Restrita - Livraria Entrelinhas{% endblock %}
+
+{% block conteudo %}
+  <div class="page-banner">
+    <h1>Área Restrita</h1>
+    <p>Acesso da equipe da livraria</p>
+  </div>
+
+  <div class="page-content">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <form method="post" action="{{ url_for('admin_login') }}">
+          {{ form.hidden_tag() }}
+          {{ campo(form.senha) }}
+          {{ form.enviar(class="btn-accent", style="border:0; cursor:pointer;") }}
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
