@@ -15,7 +15,7 @@ from functools import wraps
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
-from forms import ContatoForm, EncomendaForm, LoginForm
+from forms import ContatoForm, EncomendaForm, LoginForm, StatusEncomendaForm
 from models import Encomenda, Mensagem, Promocao, db
 
 # ------------------------------------------------------------
@@ -222,9 +222,30 @@ def admin_login():
 @login_obrigatorio
 def admin():
     # order_by(...desc()) mostra os registros mais recentes primeiro.
-    mensagens = Mensagem.query.order_by(Mensagem.criado_em.desc()).all()
-    encomendas = Encomenda.query.order_by(Encomenda.criado_em.desc()).all()
-    return render_template("admin.html", mensagens=mensagens, encomendas=encomendas)
+    enc = request.args.get("pagina", 1, type=int)
+    msg = request.args.get("pagina_msg", 1, type=int)
+    encomendas = Encomenda.query.order_by(Encomenda.criado_em.desc()).paginate(page=enc, per_page=20, error_out=False)
+    mensagens = Mensagem.query.order_by(Mensagem.criado_em.desc()).paginate(page=msg, per_page=20, error_out=False)
+    forms_status = {
+        e.id: StatusEncomendaForm(encomenda_id=e.id, status=e.status)
+        for e in encomendas
+    }
+    return render_template("admin.html", mensagens=mensagens, encomendas=encomendas, forms_status=forms_status)
+
+
+@app.route("/admin/encomenda/<int:encomenda_id>/status", methods=["POST"])
+@login_obrigatorio
+def admin_encomenda_status(encomenda_id):
+    encomenda = Encomenda.query.get_or_404(encomenda_id)
+    form = StatusEncomendaForm()
+    if form.validate_on_submit():
+        encomenda.status = form.status.data
+        db.session.commit()
+        app.logger.info("Encomenda #%d com status %s", encomenda.id, encomenda.status)
+        flash(f"Encomenda atualizada para {form.status.data}.", "success")
+    else:
+        flash("Não foi possível atualizar o status.", "danger")
+    return redirect(url_for("admin", pagina=request.args.get("pagina", 1, type=int)))
 
 
 @app.route("/admin/sair")

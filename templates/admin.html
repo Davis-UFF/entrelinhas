@@ -12,8 +12,8 @@
     <p class="text-end"><a href="{{ url_for('admin_sair') }}">Sair da área restrita</a></p>
 
     <section>
-      <h2>Encomendas ({{ encomendas|length }})</h2>
-      {% if encomendas %}
+      <h2>Encomendas ({{ encomendas.total }})</h2>
+      {% if encomendas.items %}
         <div class="table-responsive">
           <table class="table table-striped align-middle">
             <thead>
@@ -37,20 +37,37 @@
                   <td>{{ e.nome }}</td>
                   <td>{{ e.email }}{% if e.telefone %}<br>{{ e.telefone }}{% endif %}</td>
                   <td>{{ e.observacoes or "-" }}</td>
-                  <td>{{ e.status }}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('admin_encomenda_status', encomenda_id=e.id, pagina=encomendas.page) }}">
+                      {{ forms_status[e.id].hidden_tag() }}
+                      <div class="d-flex gap-1">
+                        {{ forms_status[e.id].status(class="form-select form-select-sm") }}
+                        {{ forms_status[e.id].enviar(class="btn btn-sm btn-outline-primary") }}
+                      </div>
+                    </form>
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        {% if encomendas.pages > 1 %}
+          <nav class="d-flex justify-content-between align-items-center mt-2">
+            <span>Página {{ encomendas.page }} de {{ encomendas.pages }}</span>
+            <div>
+              {% if encomendas.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.prev_num, pagina_msg=mensagens.page) }}">Anterior</a>{% endif %}
+              {% if encomendas.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.next_num, pagina_msg=mensagens.page) }}">Próxima</a>{% endif %}
+            </div>
+          </nav>
+        {% endif %}
       {% else %}
         <p>Nenhuma encomenda recebida ainda.</p>
       {% endif %}
     </section>
 
     <section>
-      <h2>Mensagens de Contato ({{ mensagens|length }})</h2>
-      {% if mensagens %}
+      <h2>Mensagens de Contato ({{ mensagens.total }})</h2>
+      {% if mensagens.items %}
         <div class="table-responsive">
           <table class="table table-striped align-middle">
             <thead>
@@ -75,6 +92,15 @@
             </tbody>
           </table>
         </div>
+        {% if mensagens.pages > 1 %}
+          <nav class="d-flex justify-content-between align-items-center mt-2">
+            <span>Página {{ mensagens.page }} de {{ mensagens.pages }}</span>
+            <div>
+              {% if mensagens.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.prev_num) }}">Anterior</a>{% endif %}
+              {% if mensagens.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.next_num) }}">Próxima</a>{% endif %}
+            </div>
+          </nav>
+        {% endif %}
       {% else %}
         <p>Nenhuma mensagem recebida ainda.</p>
       {% endif %}
