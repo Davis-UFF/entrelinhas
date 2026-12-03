@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import campo %}
 
 {% block titulo %}Contato - Livraria Entrelinhas{% endblock %}
 
@@ -11,32 +12,17 @@
   <div class="page-content">
     <div class="row g-4">
       <div class="col-md-7">
-        <form id="formContato" novalidate>
-          <div class="mb-3">
-            <label for="nome" class="form-label">Nome</label>
-            <input type="text" class="form-control" id="nome" name="nome" maxlength="100" required>
-            <div class="invalid-feedback">Informe seu nome.</div>
-          </div>
-          <div class="mb-3">
-            <label for="email" class="form-label">E-mail</label>
-            <input type="email" class="form-control" id="email" name="email" maxlength="120" required>
-            <div class="invalid-feedback">Informe um e-mail válido (ex.: nome@dominio.com).</div>
-          </div>
-          <div class="mb-3">
-            <label for="assunto" class="form-label">Assunto</label>
-            <input type="text" class="form-control" id="assunto" name="assunto" maxlength="100" required>
-            <div class="invalid-feedback">Informe o assunto da mensagem.</div>
-          </div>
-          <div class="mb-3">
-            <label for="mensagem" class="form-label">Mensagem</label>
-            <textarea class="form-control" id="mensagem" name="mensagem" rows="5" maxlength="1000" required aria-describedby="contador-mensagem"></textarea>
-            <div class="invalid-feedback">Escreva sua mensagem.</div>
+        {# method="post" envia os dados para a própria rota /contato #}
+        <form id="formContato" method="post" action="{{ url_for('contato') }}">
+          {# Campo escondido com o token CSRF (proteção do Flask-WTF) #}
+          {{ form.hidden_tag() }}
+          {{ campo(form.nome) }}
+          {{ campo(form.email) }}
+          {{ campo(form.assunto) }}
+          {% call campo(form.mensagem, rows=5) %}
             <div id="contador-mensagem" class="form-text text-end" aria-live="polite"></div>
-          </div>
-          <button type="submit" class="btn-accent" style="border:0; cursor:pointer;">Enviar Mensagem</button>
-          <div id="form-feedback" class="alert alert-success mt-3" role="alert">
-            Mensagem registrada! Em breve o envio será processado pelo nosso servidor.
-          </div>
+          {% endcall %}
+          {{ form.enviar(class="btn-accent", style="border:0; cursor:pointer;") }}
         </form>
       </div>
 

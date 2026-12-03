@@ -29,10 +29,11 @@
             <li class="nav-item"><a class="nav-link {% if pagina == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Início</a></li>
             <li class="nav-item"><a class="nav-link {% if pagina == 'sobre' %}active{% endif %}" href="{{ url_for('sobre') }}">Sobre</a></li>
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle {% if pagina in ['servicos', 'promocoes'] %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Explorar</a>
+              <a class="nav-link dropdown-toggle {% if pagina in ['servicos', 'promocoes', 'encomenda'] %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Explorar</a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="{{ url_for('servicos') }}">Serviços & Café</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('promocoes') }}">Promoções do Mês</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('encomenda') }}">Encomendas</a></li>
               </ul>
             </li>
             <li class="nav-item"><a class="nav-link {% if pagina == 'endereco' %}active{% endif %}" href="{{ url_for('endereco') }}">Endereço</a></li>
@@ -44,6 +45,21 @@
   </header>
 
   <main>
+    {# Mensagens de aviso criadas com flash() nas rotas (ex.: "Mensagem enviada!").
+       Elas aparecem uma única vez, na próxima página exibida. #}
+    {% with avisos = get_flashed_messages(with_categories=true) %}
+      {% if avisos %}
+        <div class="container mt-3">
+          {% for categoria, texto in avisos %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+              {{ texto }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
     {# Aqui entra o conteúdo específico de cada página #}
     {% block conteudo %}{% endblock %}
   </main>

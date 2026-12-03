@@ -11,32 +11,20 @@
   <div class="page-content">
     <section>
       <div class="row row-cols-1 row-cols-md-3 g-4">
-        <div class="col">
-          <div class="promo-card">
-            <span class="promo-badge">20% OFF</span>
-            <h3>Combo Clássicos</h3>
-            <p>Leve 3 clássicos da literatura por um preço especial e monte sua estante dos sonhos.</p>
-            <p class="promo-validade">Válido até o fim do mês</p>
+        {# "promocoes" é a lista enviada pela rota /promocoes em app.py #}
+        {% for promo in promocoes %}
+          <div class="col">
+            <div class="promo-card">
+              <span class="promo-badge">{{ promo.selo }}</span>
+              <h3>{{ promo.titulo }}</h3>
+              <p>{{ promo.descricao }}</p>
+              <p class="promo-validade">{{ promo.validade }}</p>
+            </div>
           </div>
-        </div>
-
-        <div class="col">
-          <div class="promo-card">
-            <span class="promo-badge">Cupom LEIA10</span>
-            <h3>10% de Desconto</h3>
-            <p>Use o cupom LEIA10 e ganhe 10% de desconto em compras acima de R$ 80.</p>
-            <p class="promo-validade">Válido até o fim do mês</p>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="promo-card">
-            <span class="promo-badge">15% OFF</span>
-            <h3>Clube do Livro</h3>
-            <p>Membros do Clube de Leitura ganham 15% de desconto em todas as compras na loja.</p>
-            <p class="promo-validade">Promoção fixa para associados</p>
-          </div>
-        </div>
+        {% else %}
+          {# O bloco else do for roda quando a lista está vazia #}
+          <p>Nenhuma promoção ativa no momento. Volte em breve!</p>
+        {% endfor %}
       </div>
     </section>
 

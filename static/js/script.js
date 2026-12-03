@@ -83,19 +83,18 @@ if (document.querySelector(".status-loja, .table-horarios")) {
 }
 
 // ============================================
-// Formulário de contato: validação, contador e rascunho automático
-// (front-end apenas; o envio real será processado pelo Flask
-// na Etapa 2, com Flask-WTF e SQLAlchemy).
+// Formulário de contato: contador de caracteres e rascunho automático.
+// A validação e o envio são feitos pelo Flask (Flask-WTF + SQLAlchemy).
 // ============================================
 
 const formContato = document.getElementById("formContato");
 
 if (formContato) {
   const CHAVE_RASCUNHO = "entrelinhas:rascunho-contato";
-  const campos = formContato.querySelectorAll("input, textarea");
+  // Ignora o campo escondido do token CSRF: ele não pode ser sobrescrito.
+  const campos = formContato.querySelectorAll("input:not([type=hidden]):not([type=submit]), textarea");
   const mensagem = document.getElementById("mensagem");
   const contador = document.getElementById("contador-mensagem");
-  const feedback = document.getElementById("form-feedback");
 
   // localStorage pode estar indisponível (modo privado, bloqueio de cookies),
   // então toda leitura/escrita é protegida para não quebrar o formulário.
@@ -111,7 +110,8 @@ if (formContato) {
       try {
         const dados = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) || "{}");
         campos.forEach((c) => {
-          if (typeof dados[c.name] === "string") c.value = dados[c.name];
+          // Só preenche campos vazios, para não apagar o que o servidor devolveu.
+          if (!c.value && typeof dados[c.name] === "string") c.value = dados[c.name];
         });
       } catch (e) { /* rascunho corrompido ou indisponível: ignora */ }
     },
@@ -122,12 +122,6 @@ if (formContato) {
     },
   };
 
-  // Campos obrigatórios preenchidos só com espaços são considerados vazios
-  function validarCampo(campo) {
-    const vazio = campo.required && campo.value.trim() === "";
-    campo.setCustomValidity(vazio ? "Campo obrigatório" : "");
-  }
-
   function atualizarContador() {
     const usados = mensagem.value.length;
     contador.textContent = `${usados}/${mensagem.maxLength} caracteres`;
@@ -135,31 +129,13 @@ if (formContato) {
   }
 
   rascunho.restaurar();
-  campos.forEach(validarCampo);
   atualizarContador();
 
   formContato.addEventListener("input", (event) => {
-    validarCampo(event.target);
     if (event.target === mensagem) atualizarContador();
-    feedback.style.display = "none";
     rascunho.salvar();
   });
 
-  formContato.addEventListener("submit", (event) => {
-    event.preventDefault();
-    campos.forEach(validarCampo);
-
-    if (!formContato.checkValidity()) {
-      formContato.classList.add("was-validated");
-      formContato.querySelector(":invalid").focus();
-      return;
-    }
-
-    feedback.style.display = "block";
-    formContato.reset();
-    formContato.classList.remove("was-validated");
-    rascunho.limpar();
-    campos.forEach(validarCampo);
-    atualizarContador();
-  });
+  // Ao enviar, o rascunho não é mais necessário.
+  formContato.addEventListener("submit", () => rascunho.limpar());
 }
