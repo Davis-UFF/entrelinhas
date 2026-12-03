@@ -8,9 +8,9 @@
 
 ## Preâmbulo
 
-**Grupo:** _(preencher com o nome do grupo)_
+**Grupo:**
 
-**Aplicação no ar:** _(preencher com o link do PythonAnywhere)_  
+**Aplicação no ar:** [_https://jpegpython.pythonanywhere.com/
 **Código-fonte:** https://github.com/Davis-UFF/entrelinhas
 
 ### Componentes e divisão de tarefas
