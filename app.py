@@ -11,9 +11,10 @@ import logging
 import os
 from datetime import timedelta
 from functools import wraps
+from logging.handlers import RotatingFileHandler
 
 from dotenv import load_dotenv
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 
 from flask_wtf.csrf import generate_csrf, validate_csrf
 from wtforms.validators import ValidationError
@@ -65,7 +66,8 @@ logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[
-        logging.FileHandler(os.path.join(PASTA_LOGS, "app.log"), encoding="utf-8"),
+        # gira o arquivo para não encher o disco
+        RotatingFileHandler(os.path.join(PASTA_LOGS, "app.log"), maxBytes=1024 * 1024, backupCount=5, encoding="utf-8"),
         logging.StreamHandler(),
     ],
 )
@@ -311,6 +313,11 @@ def admin_sair():
     session.clear()
     flash("Você saiu da área administrativa.", "info")
     return redirect(url_for("index"))
+
+
+@app.route("/health")
+def saude():
+    return jsonify(status="ok")
 
 
 # ------------------------------------------------------------
