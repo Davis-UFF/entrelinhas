@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel - Livraria Entrelinhas{% endblock %}
+
+{% block conteudo %}
+  <div class="page-banner">
+    <h1>Painel da Livraria</h1>
+    <p>Mensagens e encomendas recebidas pelo site</p>
+  </div>
+
+  <div class="page-content">
+    <p class="text-end"><a href="{{ url_for('admin_sair') }}">Sair da área restrita</a></p>
+
+    <section>
+      <h2>Encomendas ({{ encomendas|length }})</h2>
+      {% if encomendas %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Livro</th>
+                <th scope="col">Autor</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Contato</th>
+                <th scope="col">Observações</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in encomendas %}
+                <tr>
+                  {# strftime formata a data no padrão brasileiro #}
+                  <td>{{ e.criado_em.strftime("%d/%m/%Y %H:%M") }}</td>
+                  <td>{{ e.titulo_livro }}</td>
+                  <td>{{ e.autor or "-" }}</td>
+                  <td>{{ e.nome }}</td>
+                  <td>{{ e.email }}{% if e.telefone %}<br>{{ e.telefone }}{% endif %}</td>
+                  <td>{{ e.observacoes or "-" }}</td>
+                  <td>{{ e.status }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>Nenhuma encomenda recebida ainda.</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Mensagens de Contato ({{ mensagens|length }})</h2>
+      {% if mensagens %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Nome</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Assunto</th>
+                <th scope="col">Mensagem</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in mensagens %}
+                <tr>
+                  <td>{{ m.criado_em.strftime("%d/%m/%Y %H:%M") }}</td>
+                  <td>{{ m.nome }}</td>
+                  <td>{{ m.email }}</td>
+                  <td>{{ m.assunto }}</td>
+                  <td>{{ m.mensagem }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>Nenhuma mensagem recebida ainda.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

@@ -6,13 +6,15 @@ Para rodar localmente:
     flask run --debug
 """
 
+import hmac
 import logging
 import os
+from functools import wraps
 
 from dotenv import load_dotenv
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 
-from forms import ContatoForm, EncomendaForm
+from forms import ContatoForm, EncomendaForm, LoginForm
 from models import Encomenda, Mensagem, Promocao, db
 
 # ------------------------------------------------------------
@@ -20,10 +22,16 @@ from models import Encomenda, Mensagem, Promocao, db
 # ------------------------------------------------------------
 # load_dotenv() lê o arquivo .env e coloca as variáveis em os.environ.
 # Assim, senhas e chaves ficam fora do código (e fora do GitHub).
-load_dotenv()
+# Passamos o caminho completo do .env (na mesma pasta deste arquivo) porque,
+# em servidores como o PythonAnywhere, o app não roda a partir da pasta do projeto.
+PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(PASTA_PROJETO, ".env"))
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "chave-de-desenvolvimento")
+
+# Senha da área administrativa. Se não estiver no .env, o admin fica bloqueado.
+ADMIN_SENHA = os.getenv("ADMIN_SENHA", "")
 
 # Endereço do banco. Por padrão usa SQLite: um arquivo entrelinhas.db
 # criado na pasta instance/ do projeto (não precisa instalar nada).
@@ -38,7 +46,7 @@ db.init_app(app)
 # ------------------------------------------------------------
 # Tudo que for registrado com app.logger vai para logs/app.log
 # (e também aparece no terminal). Útil para depurar erros.
-PASTA_LOGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+PASTA_LOGS = os.path.join(PASTA_PROJETO, "logs")
 os.makedirs(PASTA_LOGS, exist_ok=True)
 
 logging.basicConfig(
@@ -165,6 +173,72 @@ def encomenda():
         app.logger.warning("Formulário de encomenda com erros: %s", form.errors)
 
     return render_template("encomenda.html", form=form)
+
+
+
+# ------------------------------------------------------------
+# 5. Área administrativa (consulta do que foi gravado no banco)
+# ------------------------------------------------------------
+def login_obrigatorio(rota):
+    """Decorator: só deixa acessar a rota quem já fez login no admin."""
+    @wraps(rota)
+    def verificar(*args, **kwargs):
+        if not session.get("admin"):
+            flash("Faça login para acessar a área administrativa.", "warning")
+            return redirect(url_for("admin_login"))
+        return rota(*args, **kwargs)
+    return verificar
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    form = LoginForm()
+
+    if form.validate_on_submit():
+        # compare_digest compara as senhas de forma segura (tempo constante).
+        if ADMIN_SENHA and hmac.compare_digest(form.senha.data, ADMIN_SENHA):
+            session["admin"] = True  # fica guardado no cookie da sessão
+            app.logger.info("Login no admin realizado")
+            return redirect(url_for("admin"))
+
+        app.logger.warning("Tentativa de login no admin com senha incorreta")
+        flash("Senha incorreta.", "danger")
+
+    return render_template("admin_login.html", form=form)
+
+
+@app.route("/admin")
+@login_obrigatorio
+def admin():
+    # order_by(...desc()) mostra os registros mais recentes primeiro.
+    mensagens = Mensagem.query.order_by(Mensagem.criado_em.desc()).all()
+    encomendas = Encomenda.query.order_by(Encomenda.criado_em.desc()).all()
+    return render_template("admin.html", mensagens=mensagens, encomendas=encomendas)
+
+
+@app.route("/admin/sair")
+def admin_sair():
+    session.pop("admin", None)
+    flash("Você saiu da área administrativa.", "info")
+    return redirect(url_for("index"))
+
+
+# ------------------------------------------------------------
+# 6. Páginas de erro
+# ------------------------------------------------------------
+@app.errorhandler(404)
+def pagina_nao_encontrada(erro):
+    app.logger.warning("Página não encontrada: %s", request.path)
+    return render_template("erro.html", codigo=404,
+                           mensagem="A página que você procura não existe."), 404
+
+
+@app.errorhandler(500)
+def erro_interno(erro):
+    # O Flask já registra o erro completo (traceback) no log.
+    db.session.rollback()  # desfaz alterações pela metade no banco
+    return render_template("erro.html", codigo=500,
+                           mensagem="Ocorreu um erro inesperado. Tente novamente em instantes."), 500
 
 
 if __name__ == "__main__":
