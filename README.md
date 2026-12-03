@@ -42,9 +42,37 @@ O site apresenta a livraria e reúne, de forma simples e organizada, as informa�
 ### Tecnologias
 
 - **Front-end:** HTML, CSS, Bootstrap e JavaScript.
+- **Back-end:** Python, Flask, Jinja2 e python-dotenv.
+
+---
+
+### Organização dos Arquivos
+
+```
+entrelinhas/
+├── app.py              # Cria o app Flask, configura o log e define as rotas
+├── requirements.txt    # Bibliotecas Python necessárias
+├── .env.example        # Modelo do arquivo .env (copie para .env)
+├── templates/          # Páginas HTML (Jinja2)
+│   ├── base.html       # Layout comum: menu, rodapé, CSS e JS
+│   └── index.html, sobre.html, servicos.html, promocoes.html, endereco.html, contato.html
+├── static/             # Arquivos estáticos
+│   ├── css/
+│   ├── js/
+│   └── assets/
+└── logs/app.log        # Registro de acessos e erros (criado ao rodar)
+```
 
 ---
 
 ### Como Executar
 
-Basta abrir o arquivo `index.html` diretamente no navegador — não é necessário servidor, pois todos os caminhos são relativos e o Bootstrap é carregado via CDN.
+```bash
+python -m venv .venv
+.venv\Scriptsctivate          # Windows  (Linux/Mac: source .venv/bin/activate)
+pip install -r requirements.txt
+copy .env.example .env           # Linux/Mac: cp .env.example .env
+flask run --debug
+```
+
+Depois acesse http://127.0.0.1:5000 no navegador.

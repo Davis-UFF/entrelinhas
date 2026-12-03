@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block titulo %}Promoções do Mês - Livraria Entrelinhas{% endblock %}
+
+{% block conteudo %}
+  <div class="page-banner">
+    <h1>Promoções do Mês</h1>
+    <p>Combos, cupons e descontos especiais para você aproveitar</p>
+  </div>
+
+  <div class="page-content">
+    <section>
+      <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+          <div class="promo-card">
+            <span class="promo-badge">20% OFF</span>
+            <h3>Combo Clássicos</h3>
+            <p>Leve 3 clássicos da literatura por um preço especial e monte sua estante dos sonhos.</p>
+            <p class="promo-validade">Válido até o fim do mês</p>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="promo-card">
+            <span class="promo-badge">Cupom LEIA10</span>
+            <h3>10% de Desconto</h3>
+            <p>Use o cupom LEIA10 e ganhe 10% de desconto em compras acima de R$ 80.</p>
+            <p class="promo-validade">Válido até o fim do mês</p>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="promo-card">
+            <span class="promo-badge">15% OFF</span>
+            <h3>Clube do Livro</h3>
+            <p>Membros do Clube de Leitura ganham 15% de desconto em todas as compras na loja.</p>
+            <p class="promo-validade">Promoção fixa para associados</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="text-muted">As promoções são sujeitas a alteração e disponibilidade de estoque.</p>
+      <a class="btn-accent" href="{{ url_for('contato') }}">Fale Conosco</a>
+    </section>
+  </div>
+
+{% endblock %}
