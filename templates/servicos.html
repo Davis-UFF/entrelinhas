@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block titulo %}Serviços & Café - Livraria Entrelinhas{% endblock %}
+
+{% block conteudo %}
+  <div class="page-banner">
+    <h1>Serviços & Café</h1>
+    <p>Livros, encomendas, clube de leitura e um café literário à sua espera</p>
+  </div>
+
+  <div class="page-content">
+    <section>
+      <div class="cards-grid">
+        <article class="card-destaque">
+          <h3>Venda de Livros</h3>
+          <p>Um acervo variado com literatura nacional e internacional, lançamentos e clássicos, sempre com a curadoria da nossa equipe.</p>
+        </article>
+
+        <article class="card-destaque">
+          <h3>Encomendas de Títulos</h3>
+          <p>Não achou o livro que procurava nas prateleiras? Encomendamos diretamente com as editoras e avisamos assim que chegar.</p>
+        </article>
+
+        <article class="card-destaque">
+          <h3>Clube de Leitura</h3>
+          <p>Encontros mensais para discutir uma obra escolhida pelo grupo, com direito a café e boas conversas.</p>
+        </article>
+
+        <article class="card-destaque">
+          <h3>Café Literário</h3>
+          <p>Um cantinho aconchegante para tomar um café artesanal enquanto lê, trabalha ou espera por um amigo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quer aproveitar?</h2>
+      <p>Confira as promoções do mês ou venha nos visitar pessoalmente.</p>
+      <a class="btn-accent" href="{{ url_for('promocoes') }}">Ver Promoções</a>
+    </section>
+  </div>
+
+{% endblock %}

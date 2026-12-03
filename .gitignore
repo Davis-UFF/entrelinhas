@@ -1,0 +1,14 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Segredos
+.env
+
+# Logs e banco local
+logs/
+*.db
+
+# Python
+__pycache__/
+*.pyc

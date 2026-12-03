@@ -84,8 +84,8 @@ if (document.querySelector(".status-loja, .table-horarios")) {
 
 // ============================================
 // Formulário de contato: validação, contador e rascunho automático
-// (front-end apenas; o envio real será processado pelo back-end
-// Java/Servlet, ainda não implementado).
+// (front-end apenas; o envio real será processado pelo Flask
+// na Etapa 2, com Flask-WTF e SQLAlchemy).
 // ============================================
 
 const formContato = document.getElementById("formContato");
