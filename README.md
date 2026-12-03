@@ -18,8 +18,7 @@
 
 | Integrante                   
 | :--------------------------- 
-| Davis Esmael                 
-| Débora Barbosa               
+| Davis Esmael                               
 | João Pedro Souza             
 | João Victor Amaral          
 | Pedro de Araujo Salgado Lopes 
