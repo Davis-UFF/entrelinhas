@@ -14,7 +14,7 @@
 
 **Código-fonte:** https://github.com/Davis-UFF/entrelinhas
 
-### Componentes e divisão de tarefas
+### Componentes
 
 | Integrante                   
 | :--------------------------- 
