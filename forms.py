@@ -1,0 +1,49 @@
+"""
+Forms: cada classe descreve um formulário e suas regras de validação (Flask-WTF).
+O Flask-WTF também protege os formulários contra CSRF automaticamente.
+"""
+
+from flask_wtf import FlaskForm
+from wtforms import EmailField, StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Email, Length, Optional
+
+
+class ContatoForm(FlaskForm):
+    nome = StringField("Nome", validators=[
+        DataRequired("Informe seu nome."),
+        Length(max=100),
+    ])
+    email = EmailField("E-mail", validators=[
+        DataRequired("Informe seu e-mail."),
+        Email("Informe um e-mail válido (ex.: nome@dominio.com)."),
+        Length(max=120),
+    ])
+    assunto = StringField("Assunto", validators=[
+        DataRequired("Informe o assunto da mensagem."),
+        Length(max=100),
+    ])
+    mensagem = TextAreaField("Mensagem", validators=[
+        DataRequired("Escreva sua mensagem."),
+        Length(max=1000),
+    ])
+    enviar = SubmitField("Enviar Mensagem")
+
+
+class EncomendaForm(FlaskForm):
+    nome = StringField("Nome", validators=[
+        DataRequired("Informe seu nome."),
+        Length(max=100),
+    ])
+    email = EmailField("E-mail", validators=[
+        DataRequired("Informe seu e-mail."),
+        Email("Informe um e-mail válido (ex.: nome@dominio.com)."),
+        Length(max=120),
+    ])
+    telefone = StringField("Telefone (opcional)", validators=[Optional(), Length(max=20)])
+    titulo_livro = StringField("Título do livro", validators=[
+        DataRequired("Informe o título do livro."),
+        Length(max=150),
+    ])
+    autor = StringField("Autor (opcional)", validators=[Optional(), Length(max=100)])
+    observacoes = TextAreaField("Observações (opcional)", validators=[Optional(), Length(max=500)])
+    enviar = SubmitField("Fazer Encomenda")

@@ -12,3 +12,6 @@ logs/
 # Python
 __pycache__/
 *.pyc
+
+# Banco SQLite do Flask
+instance/

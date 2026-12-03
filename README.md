@@ -42,7 +42,7 @@ O site apresenta a livraria e reúne, de forma simples e organizada, as informa�
 ### Tecnologias
 
 - **Front-end:** HTML, CSS, Bootstrap e JavaScript.
-- **Back-end:** Python, Flask, Jinja2 e python-dotenv.
+- **Back-end:** Python, Flask, Jinja2, Flask-WTF, SQLAlchemy (SQLite) e python-dotenv.
 
 ---
 
@@ -50,16 +50,20 @@ O site apresenta a livraria e reúne, de forma simples e organizada, as informa�
 
 ```
 entrelinhas/
-├── app.py              # Cria o app Flask, configura o log e define as rotas
+├── app.py              # Cria o app Flask, configura log e banco, e define as rotas
+├── models.py           # Tabelas do banco: Mensagem, Promocao e Encomenda
+├── forms.py            # Formulários: ContatoForm e EncomendaForm
 ├── requirements.txt    # Bibliotecas Python necessárias
 ├── .env.example        # Modelo do arquivo .env (copie para .env)
 ├── templates/          # Páginas HTML (Jinja2)
-│   ├── base.html       # Layout comum: menu, rodapé, CSS e JS
-│   └── index.html, sobre.html, servicos.html, promocoes.html, endereco.html, contato.html
+│   ├── base.html       # Layout comum: menu, rodapé, avisos (flash), CSS e JS
+│   ├── _macros.html    # Macro que desenha um campo de formulário com seus erros
+│   └── index.html, sobre.html, servicos.html, promocoes.html, endereco.html, contato.html, encomenda.html
 ├── static/             # Arquivos estáticos
 │   ├── css/
 │   ├── js/
 │   └── assets/
+├── instance/entrelinhas.db  # Banco SQLite (criado automaticamente ao rodar)
 └── logs/app.log        # Registro de acessos e erros (criado ao rodar)
 ```
 

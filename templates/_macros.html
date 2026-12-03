@@ -1,0 +1,14 @@
+{# Macro = uma "função" do Jinja2. Desenha um campo do formulário com
+   o rótulo, o input e as mensagens de erro vindas do Flask-WTF.
+   Uso: {{ campo(form.nome) }}  ou  {{ campo(form.mensagem, rows=5) }} #}
+{% macro campo(field) %}
+  <div class="mb-3">
+    {{ field.label(class="form-label") }}
+    {# Se o campo tiver erro, a classe is-invalid deixa a borda vermelha (Bootstrap) #}
+    {{ field(class="form-control" ~ (" is-invalid" if field.errors else ""), **kwargs) }}
+    {% for erro in field.errors %}
+      <div class="invalid-feedback">{{ erro }}</div>
+    {% endfor %}
+    {{ caller() if caller }}
+  </div>
+{% endmacro %}
