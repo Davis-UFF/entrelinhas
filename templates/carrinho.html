@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+
+{% block titulo %}Carrinho - Livraria Entrelinhas{% endblock %}
+
+{% block conteudo %}
+  <div class="page-banner">
+    <h1>Seu Carrinho</h1>
+    <p>Revise os livros selecionados e finalize seu pedido na livraria</p>
+  </div>
+
+  <div class="page-content">
+    {% if itens %}
+      <div class="table-responsive mb-4">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Livro</th>
+              <th scope="col">Preço unitário</th>
+              <th scope="col">Quantidade</th>
+              <th scope="col">Subtotal</th>
+              <th scope="col">Remover</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in itens %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <img
+                      src="{{ url_imagem_livro(item.livro.imagem) }}"
+                      alt="Capa de {{ item.livro.nome }}"
+                      class="carrinho-thumb"
+                    >
+                    <strong>{{ item.livro.nome }}</strong>
+                  </div>
+                </td>
+                <td>{{ formatar_moeda(item.livro.preco) }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('carrinho_atualizar', livro_id=item.livro.id) }}" class="d-flex align-items-center gap-2">
+                    {{ item.form_qtd.hidden_tag() }}
+                    {{ item.form_qtd.quantidade(class="form-control form-control-sm", style="width: 80px;", min="0", max="99") }}
+                    {{ item.form_qtd.enviar(class="btn btn-sm btn-outline-secondary") }}
+                  </form>
+                </td>
+                <td><strong>{{ formatar_moeda(item.total_item) }}</strong></td>
+                <td>
+                  <form method="post" action="{{ url_for('carrinho_remover', livro_id=item.livro.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-link text-danger">Remover</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row g-4 align-items-start">
+        <div class="col-md-7">
+          <h3>Concluir Pedido</h3>
+          <form method="post" action="{{ url_for('carrinho_finalizar') }}">
+            {{ form_pedido.hidden_tag() }}
+            {{ campo(form_pedido.cliente_nome) }}
+            {{ campo(form_pedido.cliente_email) }}
+            <div class="d-flex align-items-center gap-3">
+              {{ form_pedido.enviar(class="btn-accent border-0") }}
+              <a href="{{ url_for('catalogo') }}">Continuar comprando</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="col-md-5">
+          <div class="contato-info">
+            <h3>Resumo do Carrinho</h3>
+            <p class="d-flex justify-content-between mb-2">
+              <span>Total de itens:</span>
+              <strong>{{ total_itens_carrinho }}</strong>
+            </p>
+            <p class="d-flex justify-content-between fs-5 mb-0">
+              <span>Total estimado:</span>
+              <strong>{{ formatar_moeda(subtotal) }}</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center py-4">
+        <p class="lead">Seu carrinho está vazio no momento.</p>
+        <a class="btn-accent" href="{{ url_for('catalogo') }}">Explorar Catálogo de Livros</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
