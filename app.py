@@ -338,5 +338,302 @@ def erro_interno(erro):
                            mensagem="Ocorreu um erro inesperado. Tente novamente em instantes."), 500
 
 
+# ------------------------------------------------------------
+# Catálogo de vendas, carrinho e dashboard admin
+# ------------------------------------------------------------
+from forms import CarrinhoQuantidadeForm, FinalizarPedidoForm, LivroForm
+from models import ItemPedido, Livro, Pedido
+
+LIVROS_INICIAIS = [
+    Livro(nome="Dom Casmurro", preco=39.90, imagem="assets/sample.png"),
+    Livro(nome="Memórias Póstumas de Brás Cubas", preco=42.00, imagem="assets/sample.png"),
+    Livro(nome="Capitães da Areia", preco=44.50, imagem="assets/sample.png"),
+    Livro(nome="Vidas Secas", preco=37.00, imagem="assets/sample.png"),
+    Livro(nome="O Cortiço", preco=38.90, imagem="assets/sample.png"),
+    Livro(nome="A Hora da Estrela", preco=35.50, imagem="assets/sample.png"),
+    Livro(nome="Grande Sertão: Veredas", preco=69.90, imagem="assets/sample.png"),
+    Livro(nome="O Alienista", preco=29.90, imagem="assets/sample.png"),
+    Livro(nome="Iracema", preco=31.00, imagem="assets/sample.png"),
+    Livro(nome="Auto da Compadecida", preco=34.90, imagem="assets/sample.png"),
+    Livro(nome="1984", preco=49.90, imagem="assets/sample.png"),
+    Livro(nome="A Revolução dos Bichos", preco=28.90, imagem="assets/sample.png"),
+]
+
+with app.app_context():
+    db.create_all()
+    if Livro.query.count() == 0:
+        db.session.add_all(LIVROS_INICIAIS)
+        db.session.commit()
+        app.logger.info("Banco criado com %d livros iniciais", len(LIVROS_INICIAIS))
+
+
+def _obter_carrinho():
+    carrinho = session.get("carrinho")
+    if not isinstance(carrinho, dict):
+        carrinho = {}
+        session["carrinho"] = carrinho
+    return carrinho
+
+
+def _normalizar_imagem(valor_imagem):
+    imagem = (valor_imagem or "").strip()
+    if not imagem:
+        return url_for("static", filename="assets/sample.png")
+    if imagem.startswith(("http://", "https://")):
+        return imagem
+    caminho_limpo = imagem.lstrip("/")
+    if caminho_limpo.startswith("static/"):
+        caminho_limpo = caminho_limpo[len("static/"):]
+    return url_for("static", filename=caminho_limpo)
+
+
+@app.context_processor
+def _contexto_catalogo_e_carrinho():
+    carrinho = _obter_carrinho()
+    total_itens = sum(int(qtd) for qtd in carrinho.values() if int(qtd) > 0)
+    return {
+        "total_itens_carrinho": total_itens,
+        "url_imagem_livro": _normalizar_imagem,
+        "formatar_moeda": lambda valor: f"R$ {float(valor or 0):.2f}".replace(".", ","),
+    }
+
+
+@app.route("/catalogo")
+def catalogo():
+    pagina = request.args.get("pagina", 1, type=int)
+    paginacao = Livro.query.order_by(Livro.id.desc()).paginate(page=pagina, per_page=10, error_out=False)
+    return render_template("catalogo.html", paginacao=paginacao, livros=paginacao.items)
+
+
+@app.route("/carrinho")
+def carrinho():
+    carrinho_sessao = _obter_carrinho()
+    itens = []
+    subtotal = 0.0
+
+    for livro_id_str, qtd in list(carrinho_sessao.items()):
+        quantidade = int(qtd or 0)
+        if quantidade <= 0:
+            carrinho_sessao.pop(livro_id_str, None)
+            continue
+        livro = db.session.get(Livro, int(livro_id_str))
+        if not livro:
+            carrinho_sessao.pop(livro_id_str, None)
+            continue
+        total_item = round(livro.preco * quantidade, 2)
+        subtotal = round(subtotal + total_item, 2)
+        itens.append({
+            "livro": livro,
+            "quantidade": quantidade,
+            "form_qtd": CarrinhoQuantidadeForm(quantidade=quantidade),
+            "total_item": total_item,
+        })
+
+    session.modified = True
+    return render_template("carrinho.html", itens=itens, subtotal=subtotal, form_pedido=FinalizarPedidoForm())
+
+
+@app.route("/carrinho/adicionar/<int:livro_id>", methods=["POST"])
+def carrinho_adicionar(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+    try:
+        validate_csrf(request.form.get("csrf_token", ""))
+    except ValidationError:
+        flash("Token inválido.", "danger")
+        return redirect(url_for("catalogo"))
+    carrinho_sessao = _obter_carrinho()
+    chave = str(livro.id)
+    carrinho_sessao[chave] = int(carrinho_sessao.get(chave, 0)) + 1
+    session.modified = True
+    app.logger.info("Livro #%d (%s) adicionado ao carrinho", livro.id, livro.nome)
+    flash(f'"{livro.nome}" foi adicionado ao carrinho.', "success")
+    destino = request.referrer or url_for("catalogo")
+    if destino.startswith(request.host_url):
+        return redirect(destino)
+    return redirect(url_for("catalogo"))
+
+
+@app.route("/carrinho/atualizar/<int:livro_id>", methods=["POST"])
+def carrinho_atualizar(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+    form = CarrinhoQuantidadeForm()
+    if form.validate_on_submit():
+        qtd = int(form.quantidade.data)
+        carrinho_sessao = _obter_carrinho()
+        chave = str(livro.id)
+        if qtd <= 0:
+            carrinho_sessao.pop(chave, None)
+            flash(f'"{livro.nome}" removido do carrinho.', "info")
+        else:
+            carrinho_sessao[chave] = qtd
+            flash(f'Quantidade de "{livro.nome}" atualizada para {qtd}.', "success")
+        session.modified = True
+        app.logger.info("Carrinho atualizado: livro #%d qtd=%d", livro.id, qtd)
+    else:
+        flash("Quantidade inválida.", "danger")
+    return redirect(url_for("carrinho"))
+
+
+@app.route("/carrinho/remover/<int:livro_id>", methods=["POST"])
+def carrinho_remover(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+    try:
+        validate_csrf(request.form.get("csrf_token", ""))
+    except ValidationError:
+        flash("Token inválido.", "danger")
+        return redirect(url_for("carrinho"))
+    carrinho_sessao = _obter_carrinho()
+    carrinho_sessao.pop(str(livro.id), None)
+    session.modified = True
+    app.logger.info("Livro #%d removido do carrinho", livro.id)
+    flash(f'"{livro.nome}" removido do carrinho.', "info")
+    return redirect(url_for("carrinho"))
+
+
+@app.route("/carrinho/finalizar", methods=["POST"])
+def carrinho_finalizar():
+    form = FinalizarPedidoForm()
+    carrinho_sessao = _obter_carrinho()
+
+    if not carrinho_sessao:
+        flash("Seu carrinho está vazio.", "warning")
+        return redirect(url_for("catalogo"))
+
+    if not form.validate_on_submit():
+        app.logger.warning("Erro ao finalizar pedido no carrinho: %s", form.errors)
+        flash("Preencha seu nome e um e-mail válido para concluir o pedido.", "danger")
+        return redirect(url_for("carrinho"))
+
+    itens_para_gravar = []
+    total_pedido = 0.0
+    for livro_id_str, qtd in carrinho_sessao.items():
+        quantidade = int(qtd or 0)
+        livro = db.session.get(Livro, int(livro_id_str))
+        if livro and quantidade > 0:
+            valor_item = round(livro.preco * quantidade, 2)
+            total_pedido = round(total_pedido + valor_item, 2)
+            itens_para_gravar.append((livro, quantidade, livro.preco))
+
+    if not itens_para_gravar:
+        session["carrinho"] = {}
+        flash("Os itens do carrinho não estão mais disponíveis.", "warning")
+        return redirect(url_for("catalogo"))
+
+    novo_pedido = Pedido(
+        cliente_nome=form.cliente_nome.data,
+        cliente_email=form.cliente_email.data,
+        total=total_pedido,
+        status="novo",
+    )
+    db.session.add(novo_pedido)
+    db.session.flush()
+
+    for livro, quantidade, preco_unitario in itens_para_gravar:
+        db.session.add(ItemPedido(
+            pedido_id=novo_pedido.id,
+            livro_id=livro.id,
+            quantidade=quantidade,
+            preco_unitario=preco_unitario,
+        ))
+
+    db.session.commit()
+    session["carrinho"] = {}
+    app.logger.info("Pedido #%d finalizado por %s (total R$ %.2f)", novo_pedido.id, novo_pedido.cliente_email, novo_pedido.total)
+    flash(f"Pedido #{novo_pedido.id} registrado com sucesso! Entraremos em contato pelo e-mail informado.", "success")
+    return redirect(url_for("carrinho"))
+
+
+@app.route("/admin/livro/novo", methods=["GET", "POST"])
+@login_obrigatorio
+def admin_livro_novo():
+    form = LivroForm()
+    if form.validate_on_submit():
+        novo = Livro(
+            nome=form.nome.data.strip(),
+            preco=float(form.preco.data),
+            imagem=(form.imagem.data or "").strip() or "assets/sample.png",
+        )
+        db.session.add(novo)
+        db.session.commit()
+        app.logger.info("Novo livro #%d cadastrado: %s", novo.id, novo.nome)
+        flash("Livro cadastrado no catálogo.", "success")
+        return redirect(url_for("admin"))
+    return render_template("livro_form.html", form=form, operacao="Novo livro")
+
+
+@app.route("/admin/livro/<int:livro_id>/editar", methods=["GET", "POST"])
+@login_obrigatorio
+def admin_livro_editar(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+    form = LivroForm(obj=livro)
+    if form.validate_on_submit():
+        livro.nome = form.nome.data.strip()
+        livro.preco = float(form.preco.data)
+        livro.imagem = (form.imagem.data or "").strip() or "assets/sample.png"
+        db.session.commit()
+        app.logger.info("Livro #%d atualizado: %s", livro.id, livro.nome)
+        flash("Livro atualizado.", "success")
+        return redirect(url_for("admin"))
+    return render_template("livro_form.html", form=form, operacao="Editar livro")
+
+
+@app.route("/admin/livro/<int:livro_id>/excluir", methods=["POST"])
+@login_obrigatorio
+def admin_livro_excluir(livro_id):
+    livro = Livro.query.get_or_404(livro_id)
+    try:
+        validate_csrf(request.form.get("csrf_token", ""))
+    except ValidationError:
+        flash("Token inválido.", "danger")
+        return redirect(url_for("admin"))
+    if ItemPedido.query.filter_by(livro_id=livro.id).count() > 0:
+        flash("Não é possível excluir um livro que já consta em pedidos registrados.", "warning")
+        return redirect(url_for("admin"))
+    app.logger.info("Livro #%d excluído: %s", livro.id, livro.nome)
+    db.session.delete(livro)
+    db.session.commit()
+    flash("Livro removido do catálogo.", "info")
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin", endpoint="admin")
+@login_obrigatorio
+def admin_dashboard():
+    enc = request.args.get("pagina", 1, type=int)
+    msg = request.args.get("pagina_msg", 1, type=int)
+    pag_livros = request.args.get("pagina_livro", 1, type=int)
+    pag_pedidos = request.args.get("pagina_pedido", 1, type=int)
+
+    encomendas = Encomenda.query.order_by(Encomenda.criado_em.desc()).paginate(page=enc, per_page=20, error_out=False)
+    mensagens = Mensagem.query.order_by(Mensagem.criado_em.desc()).paginate(page=msg, per_page=20, error_out=False)
+    livros = Livro.query.order_by(Livro.id.desc()).paginate(page=pag_livros, per_page=10, error_out=False)
+    pedidos = Pedido.query.order_by(Pedido.criado_em.desc()).paginate(page=pag_pedidos, per_page=20, error_out=False)
+
+    forms_status = {
+        e.id: StatusEncomendaForm(encomenda_id=e.id, status=e.status)
+        for e in encomendas
+    }
+    promocoes = Promocao.query.order_by(Promocao.id).all()
+    resumo = {
+        "total_livros": Livro.query.count(),
+        "total_promocoes": Promocao.query.count(),
+        "promocoes_ativas": Promocao.query.filter_by(ativa=True).count(),
+        "total_encomendas": Encomenda.query.count(),
+        "total_mensagens": Mensagem.query.count(),
+        "total_pedidos": Pedido.query.count(),
+    }
+    return render_template(
+        "admin.html",
+        resumo=resumo,
+        mensagens=mensagens,
+        encomendas=encomendas,
+        promocoes=promocoes,
+        livros=livros,
+        pedidos=pedidos,
+        forms_status=forms_status,
+        token_exclusao=generate_csrf(),
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True)
