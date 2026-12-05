@@ -20,6 +20,16 @@
 | Pedro de Araujo Salgado Lopes 
 | Rafael Lucio Carvalho        
 
+### Divisão de tarefas
+
+| Integrante | Contribuição na implementação |
+| :--------- | :---------------------------- |
+| Davis Esmael | Estrutura inicial das páginas HTML, CSS e Bootstrap e interatividade inicial em `js/script.js`; implementação do catálogo de livros paginado (10 itens por página), carrinho de compras na sessão com ajuste de quantidade e finalização de pedidos, CRUD de livros e cards de resumo/seções no painel administrativo (`models.py`, `forms.py`, `app.py`, templates e estilos); atualização final do `README.md` |
+| João Pedro Souza | Status de funcionamento da loja e melhorias no formulário de contato; conversão da aplicação para Flask, Jinja2, SQLAlchemy e Flask-WTF (etapas 1 a 3), templates iniciais, configuração de ambiente e estruturação da documentação |
+| João Victor Amaral | Sem commits registrados diretamente na `main` (ajustar caso tenha atuado em revisão, testes ou apoio fora do histórico do Git) |
+| Pedro de Araujo Salgado Lopes | Proposta de identidade visual alternativa e ajustes em templates, `css/style.css`, `js/script.js` e `README.md` |
+| Rafael Lucio Carvalho | Segurança de sessão (`SECRET_KEY` obrigatória, cookies `HttpOnly`, `SameSite=Lax`, `Secure` via `COOKIE_SECURE` e expiração de 2 horas), paginação de 20 itens e atualização de status das encomendas no painel administrativo, CRUD completo de promoções com proteção CSRF, rotação de logs (`logs/app.log`) e rota `/health`, e sincronização do `README.md` |
+
 ---
 
 ## Tema
