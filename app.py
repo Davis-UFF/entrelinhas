@@ -332,14 +332,14 @@ LIVROS_INICIAIS = [
     Livro(nome="Dom Casmurro", preco=39.90, imagem="assets/sample.png"),
     Livro(nome="Memórias Póstumas de Brás Cubas", preco=42.00, imagem="assets/sample.png"),
     Livro(nome="Capitães da Areia", preco=44.50, imagem="assets/sample.png"),
-    Livro(nome="Vidas Secas", preco=37.00, imagem="assets/sample.png"),
+    Livro(nome="Vidas Secas", preco=37.00, imagem="assets/vidas-secas.jpg"),
     Livro(nome="O Cortiço", preco=38.90, imagem="assets/sample.png"),
     Livro(nome="A Hora da Estrela", preco=35.50, imagem="assets/sample.png"),
-    Livro(nome="Grande Sertão: Veredas", preco=69.90, imagem="assets/sample.png"),
+    Livro(nome="Grande Sertão: Veredas", preco=69.90, imagem="assets/grande-sertao-veredas.jpg"),
     Livro(nome="O Alienista", preco=29.90, imagem="assets/sample.png"),
     Livro(nome="Iracema", preco=31.00, imagem="assets/sample.png"),
-    Livro(nome="Auto da Compadecida", preco=34.90, imagem="assets/sample.png"),
-    Livro(nome="1984", preco=49.90, imagem="assets/sample.png"),
+    Livro(nome="Auto da Compadecida", preco=34.90, imagem="assets/auto-da-compadecida.jpg"),
+    Livro(nome="1984", preco=49.90, imagem="assets/1984.jpg"),
     Livro(nome="A Revolução dos Bichos", preco=28.90, imagem="assets/sample.png"),
 ]
 
