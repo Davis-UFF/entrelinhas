@@ -16,7 +16,7 @@ from logging.handlers import RotatingFileHandler
 from dotenv import load_dotenv
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 
-from flask_wtf.csrf import generate_csrf, validate_csrf
+from flask_wtf.csrf import CSRFProtect, generate_csrf, validate_csrf
 from wtforms.validators import ValidationError
 
 from forms import ContatoForm, EncomendaForm, LoginForm, PromocaoForm, StatusEncomendaForm
@@ -33,6 +33,7 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(PASTA_PROJETO, ".env"))
 
 app = Flask(__name__)
+csrf = CSRFProtect(app)
 # sem fallback: sem SECRET_KEY a sessao fica forjavel
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 if not app.config["SECRET_KEY"]:
