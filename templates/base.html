@@ -25,19 +25,25 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navMenu">
-          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
             <li class="nav-item"><a class="nav-link {% if pagina == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Início</a></li>
             <li class="nav-item"><a class="nav-link {% if pagina == 'sobre' %}active{% endif %}" href="{{ url_for('sobre') }}">Sobre</a></li>
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle {% if pagina in ['servicos', 'promocoes', 'encomenda'] %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Explorar</a>
+              <a class="nav-link dropdown-toggle {% if pagina in ['servicos', 'promocoes', 'encomenda', 'catalogo'] %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Explorar</a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="{{ url_for('servicos') }}">Serviços & Café</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('promocoes') }}">Promoções do Mês</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('encomenda') }}">Encomendas</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('catalogo') }}">Venda de Livros</a></li>
               </ul>
             </li>
             <li class="nav-item"><a class="nav-link {% if pagina == 'endereco' %}active{% endif %}" href="{{ url_for('endereco') }}">Endereço</a></li>
             <li class="nav-item"><a class="nav-link {% if pagina == 'contato' %}active{% endif %}" href="{{ url_for('contato') }}">Contato</a></li>
+            <li class="nav-item ms-lg-2">
+              <a class="nav-link {% if pagina == 'carrinho' %}active{% endif %}" href="{{ url_for('carrinho') }}">
+                Carrinho ({{ total_itens_carrinho }})
+              </a>
+            </li>
           </ul>
         </div>
       </div>

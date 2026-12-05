@@ -85,3 +85,47 @@ class PromocaoForm(FlaskForm):
     ])
     ativa = BooleanField("Ativa (visível no site)")
     enviar = SubmitField("Salvar")
+
+
+# ------------------------------------------------------------
+# Formulários de livros, carrinho e finalização de pedido
+# ------------------------------------------------------------
+from wtforms import FloatField, IntegerField
+from wtforms.validators import NumberRange
+
+
+class LivroForm(FlaskForm):
+    nome = StringField("Nome do livro", validators=[
+        DataRequired("Informe o nome do livro."),
+        Length(max=150),
+    ])
+    preco = FloatField("Preço (R$)", validators=[
+        DataRequired("Informe o preço do livro."),
+        NumberRange(min=0.01, message="O preço deve ser maior que zero."),
+    ])
+    imagem = StringField("URL ou caminho da imagem (ex.: assets/sample.png ou https://...)", validators=[
+        Optional(),
+        Length(max=300),
+    ])
+    enviar = SubmitField("Salvar")
+
+
+class CarrinhoQuantidadeForm(FlaskForm):
+    quantidade = IntegerField("Quantidade", validators=[
+        DataRequired("Informe a quantidade."),
+        NumberRange(min=0, max=99, message="Quantidade inválida."),
+    ])
+    enviar = SubmitField("Atualizar")
+
+
+class FinalizarPedidoForm(FlaskForm):
+    cliente_nome = StringField("Seu nome", validators=[
+        DataRequired("Informe seu nome."),
+        Length(max=100),
+    ])
+    cliente_email = EmailField("Seu e-mail", validators=[
+        DataRequired("Informe seu e-mail."),
+        Email("Informe um e-mail válido (ex.: nome@dominio.com)."),
+        Length(max=120),
+    ])
+    enviar = SubmitField("Finalizar Pedido")

@@ -54,3 +54,50 @@ class Encomenda(db.Model):
 
     def __repr__(self):
         return f"<Encomenda {self.id}: {self.titulo_livro}>"
+
+
+# ------------------------------------------------------------
+# Catálogo de vendas e pedidos do carrinho
+# ------------------------------------------------------------
+class Livro(db.Model):
+    """Livro disponível no catálogo de vendas da livraria."""
+
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(150), nullable=False)
+    preco = db.Column(db.Float, nullable=False)
+    imagem = db.Column(db.String(300), nullable=False, default="assets/sample.png")
+    criado_em = db.Column(db.DateTime, default=datetime.now)
+
+    itens_pedido = db.relationship("ItemPedido", backref="livro", lazy=True)
+
+    def __repr__(self):
+        return f"<Livro {self.id}: {self.nome}>"
+
+
+class Pedido(db.Model):
+    """Pedido finalizado pelo cliente a partir do carrinho."""
+
+    id = db.Column(db.Integer, primary_key=True)
+    cliente_nome = db.Column(db.String(100), nullable=False)
+    cliente_email = db.Column(db.String(120), nullable=False)
+    total = db.Column(db.Float, nullable=False, default=0.0)
+    status = db.Column(db.String(20), nullable=False, default="novo")
+    criado_em = db.Column(db.DateTime, default=datetime.now)
+
+    itens = db.relationship("ItemPedido", backref="pedido", cascade="all, delete-orphan", lazy=True)
+
+    def __repr__(self):
+        return f"<Pedido {self.id} ({self.cliente_nome})>"
+
+
+class ItemPedido(db.Model):
+    """Item pertencente a um Pedido finalizado."""
+
+    id = db.Column(db.Integer, primary_key=True)
+    pedido_id = db.Column(db.Integer, db.ForeignKey("pedido.id"), nullable=False)
+    livro_id = db.Column(db.Integer, db.ForeignKey("livro.id"), nullable=False)
+    quantidade = db.Column(db.Integer, nullable=False, default=1)
+    preco_unitario = db.Column(db.Float, nullable=False)
+
+    def __repr__(self):
+        return f"<ItemPedido pedido={self.pedido_id} livro={self.livro_id} qtd={self.quantidade}>"

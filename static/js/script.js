@@ -139,3 +139,16 @@ if (formContato) {
   // Ao enviar, o rascunho não é mais necessário.
   formContato.addEventListener("submit", () => rascunho.limpar());
 }
+
+// ------------------------------------------------------------
+// Catálogo de vendas: feedback ao adicionar ao carrinho
+// ------------------------------------------------------------
+document.querySelectorAll('form[action*="/carrinho/adicionar/"]').forEach((form) => {
+  form.addEventListener("submit", () => {
+    const botao = form.querySelector('button[type="submit"]');
+    if (botao) {
+      botao.disabled = true;
+      botao.textContent = "Adicionando...";
+    }
+  });
+});

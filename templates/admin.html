@@ -5,11 +5,101 @@
 {% block conteudo %}
   <div class="page-banner">
     <h1>Painel da Livraria</h1>
-    <p>Mensagens e encomendas recebidas pelo site</p>
+    <p>Resumo geral, catálogo de livros, promoções, pedidos, encomendas e mensagens</p>
   </div>
 
   <div class="page-content">
     <p class="text-end"><a href="{{ url_for('admin_sair') }}">Sair da área restrita</a></p>
+
+    <section aria-label="Resumo do painel">
+      <div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+        <div class="col">
+          <div class="dash-card">
+            <span class="dash-label">Livros</span>
+            <strong class="dash-numero">{{ resumo.total_livros }}</strong>
+            <a href="#secao-livros" class="small">Gerenciar livros</a>
+          </div>
+        </div>
+        <div class="col">
+          <div class="dash-card">
+            <span class="dash-label">Promoções</span>
+            <strong class="dash-numero">{{ resumo.total_promocoes }}</strong>
+            <span class="small text-muted">{{ resumo.promocoes_ativas }} ativa(s)</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="dash-card">
+            <span class="dash-label">Pedidos</span>
+            <strong class="dash-numero">{{ resumo.total_pedidos }}</strong>
+            <a href="#secao-pedidos" class="small">Ver pedidos</a>
+          </div>
+        </div>
+        <div class="col">
+          <div class="dash-card">
+            <span class="dash-label">Encomendas</span>
+            <strong class="dash-numero">{{ resumo.total_encomendas }}</strong>
+            <a href="#secao-encomendas" class="small">Ver encomendas</a>
+          </div>
+        </div>
+        <div class="col">
+          <div class="dash-card">
+            <span class="dash-label">Mensagens</span>
+            <strong class="dash-numero">{{ resumo.total_mensagens }}</strong>
+            <a href="#secao-mensagens" class="small">Ver mensagens</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="secao-livros">
+      <h2>Livros no Catálogo ({{ livros.total }})</h2>
+      <p class="text-end"><a href="{{ url_for('admin_livro_novo') }}">Novo livro</a></p>
+      {% if livros.items %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Capa</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Preço</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for l in livros.items %}
+                <tr>
+                  <td>
+                    <img src="{{ url_imagem_livro(l.imagem) }}" alt="Capa de {{ l.nome }}" class="carrinho-thumb">
+                  </td>
+                  <td>{{ l.nome }}</td>
+                  <td>{{ formatar_moeda(l.preco) }}</td>
+                  <td>
+                    <div class="d-flex gap-2 align-items-center">
+                      <a href="{{ url_for('admin_livro_editar', livro_id=l.id) }}">Editar</a>
+                      <form method="post" action="{{ url_for('admin_livro_excluir', livro_id=l.id) }}" onsubmit="return confirm('Remover este livro do catálogo?');">
+                        <input type="hidden" name="csrf_token" value="{{ token_exclusao }}">
+                        <button class="btn btn-sm btn-link text-danger" type="submit">Excluir</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if livros.pages > 1 %}
+          <nav class="d-flex justify-content-between align-items-center mt-2">
+            <span>Página {{ livros.page }} de {{ livros.pages }}</span>
+            <div>
+              {% if livros.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.page, pagina_livro=livros.prev_num, pagina_pedido=pedidos.page) }}">Anterior</a>{% endif %}
+              {% if livros.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.page, pagina_livro=livros.next_num, pagina_pedido=pedidos.page) }}">Próxima</a>{% endif %}
+            </div>
+          </nav>
+        {% endif %}
+      {% else %}
+        <p>Nenhum livro cadastrado ainda.</p>
+      {% endif %}
+    </section>
 
     <section>
       <h2>Promoções ({{ promocoes|length }})</h2>
@@ -52,7 +142,54 @@
       {% endif %}
     </section>
 
-    <section>
+    <section id="secao-pedidos">
+      <h2>Pedidos do Carrinho ({{ pedidos.total }})</h2>
+      {% if pedidos.items %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Data</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Itens</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ped in pedidos.items %}
+                <tr>
+                  <td>{{ ped.id }}</td>
+                  <td>{{ ped.criado_em.strftime("%d/%m/%Y %H:%M") }}</td>
+                  <td>{{ ped.cliente_nome }}<br><span class="text-muted small">{{ ped.cliente_email }}</span></td>
+                  <td>
+                    <ul class="mb-0 ps-3">
+                      {% for it in ped.itens %}
+                        <li>{{ it.quantidade }}x {{ it.livro.nome }} ({{ formatar_moeda(it.preco_unitario) }})</li>
+                      {% endfor %}
+                    </ul>
+                  </td>
+                  <td><strong>{{ formatar_moeda(ped.total) }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if pedidos.pages > 1 %}
+          <nav class="d-flex justify-content-between align-items-center mt-2">
+            <span>Página {{ pedidos.page }} de {{ pedidos.pages }}</span>
+            <div>
+              {% if pedidos.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.page, pagina_livro=livros.page, pagina_pedido=pedidos.prev_num) }}">Anterior</a>{% endif %}
+              {% if pedidos.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.page, pagina_livro=livros.page, pagina_pedido=pedidos.next_num) }}">Próxima</a>{% endif %}
+            </div>
+          </nav>
+        {% endif %}
+      {% else %}
+        <p>Nenhum pedido realizado pelo carrinho ainda.</p>
+      {% endif %}
+    </section>
+
+    <section id="secao-encomendas">
       <h2>Encomendas ({{ encomendas.total }})</h2>
       {% if encomendas.items %}
         <div class="table-responsive">
@@ -96,8 +233,8 @@
           <nav class="d-flex justify-content-between align-items-center mt-2">
             <span>Página {{ encomendas.page }} de {{ encomendas.pages }}</span>
             <div>
-              {% if encomendas.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.prev_num, pagina_msg=mensagens.page) }}">Anterior</a>{% endif %}
-              {% if encomendas.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.next_num, pagina_msg=mensagens.page) }}">Próxima</a>{% endif %}
+              {% if encomendas.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.prev_num, pagina_msg=mensagens.page, pagina_livro=livros.page, pagina_pedido=pedidos.page) }}">Anterior</a>{% endif %}
+              {% if encomendas.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.next_num, pagina_msg=mensagens.page, pagina_livro=livros.page, pagina_pedido=pedidos.page) }}">Próxima</a>{% endif %}
             </div>
           </nav>
         {% endif %}
@@ -106,7 +243,7 @@
       {% endif %}
     </section>
 
-    <section>
+    <section id="secao-mensagens">
       <h2>Mensagens de Contato ({{ mensagens.total }})</h2>
       {% if mensagens.items %}
         <div class="table-responsive">
@@ -137,8 +274,8 @@
           <nav class="d-flex justify-content-between align-items-center mt-2">
             <span>Página {{ mensagens.page }} de {{ mensagens.pages }}</span>
             <div>
-              {% if mensagens.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.prev_num) }}">Anterior</a>{% endif %}
-              {% if mensagens.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.next_num) }}">Próxima</a>{% endif %}
+              {% if mensagens.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.prev_num, pagina_livro=livros.page, pagina_pedido=pedidos.page) }}">Anterior</a>{% endif %}
+              {% if mensagens.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin', pagina=encomendas.page, pagina_msg=mensagens.next_num, pagina_livro=livros.page, pagina_pedido=pedidos.page) }}">Próxima</a>{% endif %}
             </div>
           </nav>
         {% endif %}
