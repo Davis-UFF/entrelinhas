@@ -48,6 +48,7 @@ O site do Trabalho 1 (HTML, CSS e JavaScript estáticos) foi transformado em uma
 
 ## Organização da aplicação
 
+```
 entrelinhas/
 ├── app.py                  # Ponto de entrada: configuração, log, banco, rotas e erros
 ├── models.py               # Models do SQLAlchemy (tabelas do banco)
@@ -78,6 +79,7 @@ entrelinhas/
 │   └── assets/             # Imagens
 ├── instance/               # Criada ao rodar: guarda o banco entrelinhas.db
 └── logs/                   # Criada ao rodar: guarda o app.log
+```
 
 ### `app.py`
 
@@ -163,7 +165,7 @@ Acesse http://127.0.0.1:5000. O banco (`instance/entrelinhas.db`) e o log (`logs
 
 1. Em **Consoles → Bash**, clone o repositório e crie o ambiente virtual:
    ```bash
-   git clone https://github.com/Davis-UFF/entrelinhas.git
+   git clone [https://github.com/Davis-UFF/entrelinhas.git](https://github.com/Davis-UFF/entrelinhas.git)
    cd entrelinhas
    python3.11 -m venv .venv
    source .venv/bin/activate
