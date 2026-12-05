@@ -189,7 +189,6 @@ def encomenda():
     return render_template("encomenda.html", form=form)
 
 
-
 # ------------------------------------------------------------
 # 5. Área administrativa (consulta do que foi gravado no banco)
 # ------------------------------------------------------------
@@ -221,22 +220,6 @@ def admin_login():
         flash("Senha incorreta.", "danger")
 
     return render_template("admin_login.html", form=form)
-
-
-@app.route("/admin")
-@login_obrigatorio
-def admin():
-    # order_by(...desc()) mostra os registros mais recentes primeiro.
-    enc = request.args.get("pagina", 1, type=int)
-    msg = request.args.get("pagina_msg", 1, type=int)
-    encomendas = Encomenda.query.order_by(Encomenda.criado_em.desc()).paginate(page=enc, per_page=20, error_out=False)
-    mensagens = Mensagem.query.order_by(Mensagem.criado_em.desc()).paginate(page=msg, per_page=20, error_out=False)
-    forms_status = {
-        e.id: StatusEncomendaForm(encomenda_id=e.id, status=e.status)
-        for e in encomendas
-    }
-    promocoes = Promocao.query.order_by(Promocao.id).all()
-    return render_template("admin.html", mensagens=mensagens, encomendas=encomendas, promocoes=promocoes, forms_status=forms_status, token_exclusao=generate_csrf())
 
 
 @app.route("/admin/encomenda/<int:encomenda_id>/status", methods=["POST"])
